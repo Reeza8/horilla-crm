@@ -1472,3 +1472,26 @@ class TimelineCalendarHookTests(SimpleTestCase):
             for name in ("jalali", "shamsi", "jdatetime"):
                 with self.subTest(path.name, name=name):
                     self.assertNotIn(name, source)
+
+
+class RelatedListContentParentViewTests(SimpleTestCase):
+    """The related-list rows endpoint honours the section view's extensions."""
+
+    def test_parent_view_class_is_resolved_through_inherit_view(self):
+        from horilla.contrib.generics.views.related_list import (
+            HorillaRelatedListContentView,
+            HorillaRelatedListSectionView,
+        )
+
+        section_view = type("CompanyRelatedLists", (HorillaRelatedListSectionView,), {})
+        extended = type("CompanyRelatedListsExtended", (section_view,), {})
+        with mock.patch.dict(
+            HorillaRelatedListSectionView._view_registry, {Company: section_view}
+        ), mock.patch(
+            "horilla.extension.view.resolve_view_class", return_value=extended
+        ) as resolve:
+            resolved = HorillaRelatedListContentView().get_parent_view_class(
+                Company, "CompanyRelatedLists"
+            )
+        resolve.assert_called_once_with(section_view)
+        self.assertIs(resolved, extended)

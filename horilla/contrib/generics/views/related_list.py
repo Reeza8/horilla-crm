@@ -747,12 +747,19 @@ class HorillaRelatedListContentView(LoginRequiredMixin, DetailView):
 
     def get_parent_view_class(self, model, class_name):
         """
-        Dynamically resolve the parent view class for the given model
+        Dynamically resolve the parent view class for the given model.
+
+        The class is resolved through ``_inherit_view`` like the section view
+        itself, so an extension of it (e.g. an added column in
+        ``related_list_config``) applies to the rows loaded here too.
         """
+        # Lazy import: horilla.extension.view imports the generic views.
+        from horilla.extension.view import resolve_view_class
+
         try:
             view_class = HorillaRelatedListSectionView._view_registry.get(model)
             if view_class:
-                return view_class
+                return resolve_view_class(view_class)
         except (ImportError, AttributeError) as e:
             logger.error("Error resolving view %s in %s%s", class_name, model, str(e))
 
