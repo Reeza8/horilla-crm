@@ -1472,3 +1472,35 @@ class TimelineCalendarHookTests(SimpleTestCase):
             for name in ("jalali", "shamsi", "jdatetime"):
                 with self.subTest(path.name, name=name):
                     self.assertNotIn(name, source)
+
+
+class DetailSectionNonEditableFieldsTests(SimpleTestCase):
+    """get_non_editable_fields() is the one place the read-only list comes from."""
+
+    def test_default_reads_the_attribute_or_property(self):
+        from horilla.contrib.generics.views.detail_tabs import HorillaDetailSectionView
+
+        listed = type(
+            "Listed", (HorillaDetailSectionView,), {"non_editable_fields": ["a"]}
+        )
+        computed = type(
+            "Computed",
+            (HorillaDetailSectionView,),
+            {"non_editable_fields": property(lambda self: ["b"])},
+        )
+        self.assertEqual(listed().get_non_editable_fields(), ["a"])
+        self.assertEqual(computed().get_non_editable_fields(), ["b"])
+        self.assertEqual(HorillaDetailSectionView().get_non_editable_fields(), [])
+
+    def test_an_override_reaches_edit_details_and_the_mobile_editor(self):
+        """Edit Details and the mobile editor ask the method, not the attribute."""
+        import inspect
+
+        from horilla.contrib.generics.views.helpers import edit_field
+        from horilla.contrib.mobile import edit_record
+
+        for module in (edit_field, edit_record):
+            with self.subTest(module=module.__name__):
+                source = inspect.getsource(module)
+                self.assertNotIn("section_view.non_editable_fields", source)
+                self.assertIn("section_view.get_non_editable_fields()", source)

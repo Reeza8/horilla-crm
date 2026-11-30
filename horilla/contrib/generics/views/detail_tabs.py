@@ -213,6 +213,17 @@ class HorillaDetailSectionView(DetailView):
         view.view_initkwargs = initkwargs
         return view
 
+    def get_non_editable_fields(self):
+        """
+        Return the fields Edit Details shows read-only for this record.
+
+        Defaults to ``non_editable_fields`` (a list or a property). Extensions
+        (``_inherit_detail_section``) override this method and add to
+        ``super().get_non_editable_fields()``; the Details tab, Edit Details
+        and the mobile editor all read it.
+        """
+        return list(self.non_editable_fields or [])
+
     def get_excluded_fields(self):
         """Return effective excluded fields: base list plus any extra from subclasses."""
         base = list(self.base_excluded_fields)
@@ -362,7 +373,7 @@ class HorillaDetailSectionView(DetailView):
         context["model_name"] = self.model._meta.model_name
         context["app_label"] = self.model._meta.app_label
         context["edit_field"] = self.edit_field
-        context["non_editable_fields"] = self.non_editable_fields
+        context["non_editable_fields"] = self.get_non_editable_fields()
 
         # field permissions context
         field_permissions = get_field_permissions_for_model(

@@ -607,7 +607,7 @@ def build_edit_all_fields_context(
     from horilla.contrib.generics.views.details import HorillaDetailView
 
     field_permissions = get_field_permissions_for_model(request.user, model)
-    non_editable_fields = section_view.non_editable_fields
+    non_editable_fields = section_view.get_non_editable_fields()
     can_update = HorillaDetailView.check_update_permission(section_view)
     # Set by extensions (e.g. approvals) to narrow which fields may be edited.
     allowed_fields = getattr(request, "bulk_edit_allowed_fields", None)
@@ -791,7 +791,7 @@ def save_all_fields(request, obj, section_view, hooks):
     model = obj.__class__
     body = section_view.get_effective_body()
     field_permissions = get_field_permissions_for_model(request.user, model)
-    non_editable_fields = section_view.non_editable_fields
+    non_editable_fields = section_view.get_non_editable_fields()
     resolver = get_field_info_resolver()
     errors = result.errors
     changed_fields = result.changed_fields
