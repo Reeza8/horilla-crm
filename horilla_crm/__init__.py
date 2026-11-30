@@ -2,4 +2,6 @@
 
 from django.conf import settings
 
-settings.BRANDING_MODULE = "horilla_crm.__branding__"
+# The CRM's branding, unless the deployment's settings name its own module.
+if not getattr(settings, "BRANDING_MODULE", None):
+    settings.BRANDING_MODULE = "horilla_crm.__branding__"
