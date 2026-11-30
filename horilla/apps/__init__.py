@@ -139,7 +139,17 @@ class AppLauncher(AppConfig):
                 if not hasattr(settings, "CELERY_BEAT_SCHEDULE"):
                     settings.CELERY_BEAT_SCHEDULE = {}
 
-                settings.CELERY_BEAT_SCHEDULE.update(schedule)
+                # A deployment may switch jobs off by name, e.g. mailbox
+                # polling where no mailbox is set up:
+                # CELERY_BEAT_DISABLED = ["fetch-emails-every-minute"]
+                disabled = set(getattr(settings, "CELERY_BEAT_DISABLED", ()) or ())
+                settings.CELERY_BEAT_SCHEDULE.update(
+                    {
+                        key: entry
+                        for key, entry in schedule.items()
+                        if key not in disabled
+                    }
+                )
 
         except ModuleNotFoundError:
             pass

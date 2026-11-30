@@ -491,3 +491,7 @@ ALLOWED_LANGUAGES = [
 AUDITLOG_LOGENTRY_MODEL = "auditlog.LogEntry"
 
 BRANDING_MODULE = None
+
+# Celery Beat jobs (schedule names) a deployment switches off; apps skip them
+# when they register their HORILLA_BEAT_SCHEDULE.
+CELERY_BEAT_DISABLED = []
