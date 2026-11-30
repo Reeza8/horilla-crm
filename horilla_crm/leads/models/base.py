@@ -554,12 +554,20 @@ class EmailToLeadConfig(HorillaCoreModel):
         return f"{self.mail}"
 
 
+def lead_capture_language_choices():
+    """
+    The languages a web-to-lead form can be shown in: ``ALLOWED_LANGUAGES``.
+
+    A callable, so a deployment that offers other languages does not change
+    the field's migration state (Django stores the callable's path).
+    """
+    return [(code, _(name)) for code, name, _flag in settings.ALLOWED_LANGUAGES]
+
+
 class LeadCaptureForm(HorillaCoreModel):
     """Model to store lead capture form configurations"""
 
-    LANGUAGE_CHOICES = [
-        (code, _(name)) for code, name, _flag in settings.ALLOWED_LANGUAGES
-    ]
+    LANGUAGE_CHOICES = lead_capture_language_choices
 
     form_name = models.CharField(max_length=255, verbose_name=_("Form Name"))
     selected_fields = models.TextField(verbose_name=_("Selected Fields"))
